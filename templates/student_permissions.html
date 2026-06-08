@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Permissions</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='student_style.css') }}">
+</head>
+<body>
+
+<div class="topbar">
+    <h2>My Permissions Status</h2>
+    <div>
+        <a href="/student_dashboard" style="color:white; text-decoration:none; margin-right:15px;">Back to Dashboard</a>
+        <a href="/logout" style="background:red; color:white; text-decoration:none; padding:6px 12px; border-radius:4px;">Logout</a>
+    </div>
+</div>
+
+<div class="table-container">
+    <div style="background:white; padding:25px; border-radius:10px; margin-bottom:30px; box-shadow:0 3px 10px rgba(0,0,0,0.1);">
+        <h3 style="color:#1e3a8a; margin-bottom:15px;">Upload New Permission Letter</h3>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required style="border:1px solid #ccc; padding:10px; border-radius:5px; width:100%; margin-bottom:15px; box-sizing:border-box;">
+            <button type="submit" style="background:#1e3a8a; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer;">Submit Letter</button>
+        </form>
+    </div>
+
+    <h3 style="color:#1e3a8a; margin-bottom:10px;">My Submission History & Status</h3>
+    <table style="width:100%; text-align:left; border-collapse:collapse; background:white; box-shadow:0 3px 10px rgba(0,0,0,0.1);">
+        <tr style="background:#1e3a8a; color:white;">
+            <th style="padding:10px;">Date Submitted</th>
+            <th style="padding:10px;">Letter</th>
+            <th style="padding:10px;">Status</th>
+        </tr>
+        {% for p in permissions %}
+        <tr style="border-bottom:1px solid #ddd;">
+            <td style="padding:10px;">{{ p.date_submitted }}</td>
+            <td style="padding:10px;"><a href="{{ url_for('static', filename='uploads/' + p.filename) }}" target="_blank" style="color:#2563eb; text-decoration:none; font-weight:bold;">View File</a></td>
+            <td style="padding:10px; font-weight:bold; color: {% if p.status == 'Approved' %}green{% elif p.status == 'Rejected' %}red{% else %}orange{% endif %};">{{ p.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

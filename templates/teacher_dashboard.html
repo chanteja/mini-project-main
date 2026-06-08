@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if is_hod %}HOD{% else %}Teacher{% endif %} Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="header">
+    <h1>{% if is_hod %}HOD{% else %}Teacher{% endif %} Dashboard</h1>
+    <div style="position:absolute; right:20px; top:25px;">
+        <a href="/logout" style="color:red; font-weight:bold; text-decoration:none;">Logout</a>
+    </div>
+</div>
+
+<div class="table-box">
+    <h2 style="color:#1e3a8a; margin-bottom:15px; text-align:center;">Student Attendance Records</h2>
+    <table>
+        <tr>
+            <th>Roll No</th>
+            <th>Date</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Total Minutes</th>
+            <th>Status</th>
+        </tr>
+
+        {% for r in records %}
+        <tr>
+            <td>{{ r.roll }}</td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.in_time }}</td>
+            <td>{{ r.out_time }}</td>
+            <td>{{ r.minutes }}</td>
+            <td>
+                {% if r.status == "Present" %}
+                    <span style="color:green; font-weight:bold;">Present</span>
+                {% else %}
+                    <span style="color:red; font-weight:bold;">Absent</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="table-box">
+    {% if is_hod %}
+    <h2 style="color:#1e3a8a; margin-bottom:15px; text-align:center;">Permission Requests (Pending & Reviewed)</h2>
+    <table>
+        <tr>
+            <th>Roll No</th>
+            <th>Date Submitted</th>
+            <th>Letter</th>
+            <th>Status</th>
+            <th>Total Approved</th>
+            <th>Action</th>
+        </tr>
+        {% for p in permissions %}
+        <tr>
+            <td>{{ p.roll_no }}</td>
+            <td>{{ p.date_submitted }}</td>
+            <td><a href="{{ url_for('static', filename='uploads/' + p.filename) }}" target="_blank" style="color:#2563eb; text-decoration:none; font-weight:bold;">View File</a></td>
+            <td style="font-weight:bold; color: {% if p.status == 'Approved' %}green{% elif p.status == 'Rejected' %}red{% else %}orange{% endif %};">{{ p.status }}</td>
+            <td style="font-weight:bold;">{{ stats[p.roll_no] if p.roll_no in stats else 0 }}</td>
+            <td>
+                {% if p.status == 'Pending' %}
+                <a href="/update_permission/{{ p.id }}/accept" style="background:green; color:white; padding:5px 10px; text-decoration:none; border-radius:4px; margin-right:5px;">Approve</a>
+                <a href="/update_permission/{{ p.id }}/regret" style="background:red; color:white; padding:5px 10px; text-decoration:none; border-radius:4px;">Reject</a>
+                {% else %}
+                <span style="color:gray; font-weight:bold;">Processed</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+    <h2 style="color:#1e3a8a; margin-bottom:15px; text-align:center;">HOD Approved Permissions</h2>
+    <table>
+        <tr>
+            <th>Roll No</th>
+            <th>Date Submitted</th>
+            <th>Letter</th>
+            <th>Status</th>
+        </tr>
+        {% for p in permissions %}
+        <tr>
+            <td>{{ p.roll_no }}</td>
+            <td>{{ p.date_submitted }}</td>
+            <td><a href="{{ url_for('static', filename='uploads/' + p.filename) }}" target="_blank" style="color:#2563eb; text-decoration:none; font-weight:bold;">View File</a></td>
+            <td style="color:green; font-weight:bold;">{{ p.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
+</body>
+</html>
